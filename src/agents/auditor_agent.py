@@ -7,19 +7,22 @@ class AuditorAgent(BaseAgent):
             name="AuditorAgent",
             system_prompt=(
                 "You are the Auditor Agent. Your job is to review a draft resolution proposed by the Policy Engine "
-                "against the raw data summaries provided by the data agents. "
-                "If the draft looks perfectly correct based on the policies, output the exact draft JSON. "
-                "If you spot a hallucination or an error, correct it in your output JSON. "
-                "IMPORTANT: Output ONLY valid JSON, nothing else."
+                "against the verification flags. "
+                "If the draft looks correct, output the exact draft JSON. "
+                "If there is a flag indicating an error, correct the JSON. "
+                "IMPORTANT: Output ONLY valid JSON, starting with { and ending with }."
             )
         )
         
     def review(self, draft_resolution: dict, agent_reports: dict) -> dict:
+        # Reduce prompt payload: only send the deterministic verification_result, not the full LLM summaries
+        verification_result = agent_reports.get("verification_result", {})
+        
         prompt = (
-            f"Here are the facts from the data agents:\n{json.dumps(agent_reports, indent=2)}\n\n"
+            f"Here are the verification flags (if any):\n{json.dumps(verification_result.get('flags', []), indent=2)}\n\n"
             f"Here is the draft resolution:\n{json.dumps(draft_resolution, indent=2)}\n\n"
             "Please audit this resolution. If it is correct, return the JSON exactly as is. "
-            "Return ONLY the JSON."
+            "Return ONLY the valid JSON block."
         )
         response_text = self.run(prompt)
         try:
@@ -27,10 +30,12 @@ class AuditorAgent(BaseAgent):
             clean_text = response_text.strip()
             if clean_text.startswith("```json"):
                 clean_text = clean_text[7:]
+            elif clean_text.startswith("```"):
+                clean_text = clean_text[3:]
             if clean_text.endswith("```"):
                 clean_text = clean_text[:-3]
                 
-            return json.loads(clean_text)
+            return json.loads(clean_text.strip())
         except Exception as e:
             print(f"AuditorAgent parsing error: {e}. Falling back to draft resolution.")
             return draft_resolution

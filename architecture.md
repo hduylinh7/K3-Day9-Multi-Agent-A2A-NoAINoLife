@@ -1,22 +1,11 @@
-# Architecture: Multi-Agent E-commerce Dispute Resolution
+# Hệ thống Đa Đặc vụ (Multi-Agent System) Giải quyết Khiếu nại Thương mại Điện tử
 
-## 1. Overview
-The system employs a Hybrid Multi-Agent architecture to resolve e-commerce disputes. It combines the reasoning capabilities of LLMs (for parsing, planning, and summarizing) with a deterministic Rule Engine (for precise financial calculations and policy enforcement).
+Dựa trên yêu cầu và dữ liệu cung cấp, hệ thống được thiết kế theo mô hình **Hub-and-Spoke với Cross-Verification**, phân tách trách nhiệm rõ ràng nhằm hạn chế tối đa ảo giác (hallucination) từ LLM.
 
-## 2. Agent Roles & Data Flow
+## 1. Sơ đồ Kiến trúc
 
 ```mermaid
 graph TD
-    A["Coordinator Agent<br/>(Orchestrator)"] --> B["Order & Seller Agent<br/>(Tool-calling)"]
-    A --> C["Payment Agent<br/>(Tool-calling)"]
-    A --> D["Delivery Agent<br/>(Tool-calling)"]
-    
-    B -.->|Tool: lookup_order, lookup_items| DB[(CSV Data Layer)]
-    C -.->|Tool: lookup_payments| DB
-    D -.->|Tool: check_late_delivery| DB
-    
-    A --> E["Policy Agent<br/>(Rule Engine)"]
-    E --> F["Verifier Agent<br/>(Schema Validation)"]
     
     F --> G["JSON Output"]
 ```
