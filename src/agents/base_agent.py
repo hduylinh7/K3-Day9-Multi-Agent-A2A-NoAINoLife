@@ -3,13 +3,15 @@ import json
 from openai import OpenAI
 from typing import List, Dict, Any, Callable
 
+from src.config import Config
+
 class BaseAgent:
     def __init__(self, name: str, system_prompt: str, tools_funcs: List[Callable] = None):
         self.name = name
         self.system_prompt = system_prompt
         
-        provider = os.getenv("LLM_PROVIDER", "groq").lower()
-        self.model_name = os.getenv("MODEL_NAME", "qwen-qwen3-8b")
+        provider = os.getenv("LLM_PROVIDER", Config.LLM_PROVIDER).lower()
+        self.model_name = os.getenv("MODEL_NAME", Config.MODEL_NAME)
         
         if provider == "groq":
             api_key = os.getenv("GROQ_API_KEY")

@@ -8,7 +8,7 @@ class Config:
     GROQ_API_KEY = os.getenv("GROQ_API_KEY")
     OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
     # Tên model sử dụng phải được khai báo rõ trong source code
-    MODEL_NAME = "qwen-qwen3-8b"
+    MODEL_NAME = "llama-3.1-8b-instant"
     
     DATA_DIR = "data"
     INPUT_DIR = "input"
