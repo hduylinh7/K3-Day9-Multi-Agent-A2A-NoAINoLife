@@ -1,0 +1,6 @@
+{
+  "model": "qwen2.5-7b-instruct",
+  "parameter_size": "7B",
+  "framework": "custom-multiagent-framework-python",
+  "runtime": "Python 3.12"
+}
