@@ -1,0 +1,11 @@
+{
+  "model": "qwen-qwen3-8b",
+  "parameter_size": "8B",
+  "framework": "Python + OpenAI SDK + Pydantic",
+  "provider": "groq",
+  "runtime": "Python 3",
+  "total_cases_processed": 50,
+  "total_duration_seconds": 41.52,
+  "avg_duration_seconds_per_case": 0.83,
+  "timestamp": "2026-08-05T10:39:21.597835"
+}
