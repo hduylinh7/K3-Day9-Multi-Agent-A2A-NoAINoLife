@@ -1,0 +1,7 @@
+{
+  "model": "qwen2.5-7b-instruct",
+  "parameter_size": "7B",
+  "framework": "Multi-Agent Architecture (Agent-to-Agent Handoff)",
+  "runtime": "Python 3.10 / SQLite",
+  "processed_cases": 50
+}
