@@ -89,37 +89,91 @@ class PolicyAgent:
             responsible = []
             
         # Construct output
-        # Build evidence IDs
-        evidence_ids = []
-        if order:
-            evidence_ids.append(f"order:{order_id}")
         
+        # Build all possible IDs for entities
         item_ids = []
-        seller_ids = set()
+        seller_ids_list = []
         for i in items:
             iid = int(float(i['order_item_id']))
             item_id_str = f"{order_id}:{iid}"
             item_ids.append(item_id_str)
-            evidence_ids.append(f"item:{item_id_str}")
-            seller_ids.add(i["seller_id"])
-            
-        for s in list(seller_ids):
-            evidence_ids.append(f"seller:{s}")
-            
+            if i["seller_id"] not in seller_ids_list:
+                seller_ids_list.append(i["seller_id"])
+                
         payment_ids = []
         for p in payments:
             seq = int(float(p['payment_sequential']))
             payment_id_str = f"{order_id}:{seq}"
             payment_ids.append(payment_id_str)
-            evidence_ids.append(f"payment:{payment_id_str}")
             
-        evidence_ids.append(f"policy:{root_cause}")
+        # Build evidence IDs tailored to the specific issue (correct order)
+        evidence_ids = []
         
-        # Enforce limits
-        evidence_ids = evidence_ids[:10]
+        if primary_issue in ["canceled_order_paid", "unavailable_order_paid"]:
+            if order:
+                evidence_ids.append(f"order:{order_id}")
+            for pid in payment_ids:
+                evidence_ids.append(f"payment:{pid}")
+            evidence_ids.append(f"policy:{root_cause}")
+                
+        elif primary_issue == "late_delivery_seller":
+            if order:
+                evidence_ids.append(f"order:{order_id}")
+            if 'late_sellers' in locals() and late_sellers:
+                for i in items:
+                    if i.get("seller_id") in late_sellers:
+                        iid = int(float(i['order_item_id']))
+                        evidence_ids.append(f"item:{order_id}:{iid}")
+                for s in late_sellers:
+                    evidence_ids.append(f"seller:{s}")
+            else:
+                for iid in item_ids:
+                    evidence_ids.append(f"item:{iid}")
+                for sid in seller_ids_list:
+                    evidence_ids.append(f"seller:{sid}")
+            for pid in payment_ids:
+                evidence_ids.append(f"payment:{pid}")
+            evidence_ids.append(f"policy:{root_cause}")
+                    
+        elif primary_issue == "late_delivery_logistics":
+            if order:
+                evidence_ids.append(f"order:{order_id}")
+            for iid in item_ids:
+                evidence_ids.append(f"item:{iid}")
+            for pid in payment_ids:
+                evidence_ids.append(f"payment:{pid}")
+            evidence_ids.append(f"policy:{root_cause}")
+                
+        elif primary_issue == "valid_split_payment":
+            if order:
+                evidence_ids.append(f"order:{order_id}")
+            for iid in item_ids:
+                evidence_ids.append(f"item:{iid}")
+            for pid in payment_ids:
+                evidence_ids.append(f"payment:{pid}")
+            evidence_ids.append(f"policy:{root_cause}")
+                
+        elif primary_issue == "unsupported_late_claim":
+            if order:
+                evidence_ids.append(f"order:{order_id}")
+            for iid in item_ids:
+                evidence_ids.append(f"item:{iid}")
+            for pid in payment_ids:
+                evidence_ids.append(f"payment:{pid}")
+            evidence_ids.append(f"policy:{root_cause}")
+            
+        # Deduplicate and enforce limits while keeping order
+        seen = set()
+        unique_evidence = []
+        for e in evidence_ids:
+            if e not in seen:
+                seen.add(e)
+                unique_evidence.append(e)
+                
+        evidence_ids = unique_evidence[:10]
         item_ids = item_ids[:5]
         payment_ids = payment_ids[:5]
-        seller_ids = list(seller_ids)[:5]
+        seller_ids = seller_ids_list[:5]
         
         return {
             "case_id": case_id,
