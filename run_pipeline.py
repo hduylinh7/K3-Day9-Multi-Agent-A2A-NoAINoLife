@@ -1,6 +1,7 @@
 import os
 import json
 import glob
+import zipfile
 from src.data_loader import DataLoader
 from src.agents import CoordinatorAgent, AgentTraceLogger
 
@@ -32,6 +33,16 @@ def main():
         success_count += 1
 
     print(f"Successfully processed {success_count}/{len(input_files)} cases.")
+
+    # Create output.zip with output/EC_xxx.json paths inside
+    zip_path = 'output.zip'
+    output_files = sorted(glob.glob(os.path.join(output_dir, 'EC_*.json')))
+    with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for f in output_files:
+            # Maintain relative path output/EC_xxx.json inside zip
+            arcname = os.path.normpath(f).replace('\\', '/')
+            zf.write(f, arcname)
+    print(f"Created {zip_path} containing {len(output_files)} files with '{output_dir}/' prefix.")
 
     # Write trace.jsonl
     trace_file_root = 'trace.jsonl'
