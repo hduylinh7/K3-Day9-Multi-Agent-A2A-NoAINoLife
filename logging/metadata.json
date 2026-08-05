@@ -5,7 +5,7 @@
   "provider": "groq",
   "runtime": "Python 3",
   "total_cases_processed": 50,
-  "total_duration_seconds": 41.33,
-  "avg_duration_seconds_per_case": 0.83,
-  "timestamp": "2026-08-05T11:23:13.011467"
+  "total_duration_seconds": 33.46,
+  "avg_duration_seconds_per_case": 0.67,
+  "timestamp": "2026-08-05T11:57:59.404163"
 }

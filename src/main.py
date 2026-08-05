@@ -73,12 +73,20 @@ def run_pipeline():
     }
     
     metadata_path = os.path.join(Config.LOGGING_DIR, "metadata.json")
+    root_metadata_path = "metadata.json"
     with open(metadata_path, "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2, ensure_ascii=False)
+    with open(root_metadata_path, "w", encoding="utf-8") as f:
+        json.dump(metadata, f, indent=2, ensure_ascii=False)
+
+    # Also copy trace.jsonl to root
+    root_trace_path = "trace.jsonl"
+    import shutil
+    shutil.copyfile(trace_file_path, root_trace_path)
         
     print(f"Completed processing {len(traces)} cases in {round(total_time, 2)}s.")
     print("Outputs saved to output/ directory.")
-    print("Trace and metadata saved to logging/ directory.")
+    print("Trace and metadata saved to logging/ and root directory.")
 
 if __name__ == "__main__":
     run_pipeline()
